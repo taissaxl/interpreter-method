@@ -1,0 +1,64 @@
+@startuml
+
+package "org.example" {
+
+    interface InterpretadorServico {
+        + interpretar() : double
+    }
+
+    class ValorServico {
+        - valor : double
+        + ValorServico(valor : double)
+        + interpretar() : double
+    }
+
+    class Soma {
+        - x : double
+        - y : double
+        + Soma(elementoEsquerda : InterpretadorServico, elementoDireita : InterpretadorServico)
+        + interpretar() : double
+    }
+
+    class InterpretadorPedido {
+        - interpretadorInicial : InterpretadorServico
+        - PRECO_BANHO : double = 50.0
+        - PRECO_TOSA_HIGIENICA : double = 30.0
+        - PRECO_TOSA_ESTETICA : double = 60.0
+        - PRECO_UNHAS : double = 20.0
+        + InterpretadorPedido(contexto : String)
+        - criarServico(nomeServico : String) : ValorServico
+        + interpretar() : double
+    }
+
+    class PetShop {
+        + {static} calcularPreco(servicosSolicitados : String) : double
+    }
+
+    class Pet {
+        - servicos : String
+        + getServicos() : String
+        + setServicos(servicos : String)
+        + calcularConta() : double
+    }
+
+    ' Relacionamentos (baseados na imagem enviada)
+
+    ' Implementações da Interface
+    ValorServico .up.|> InterpretadorServico
+    Soma .up.|> InterpretadorServico
+    InterpretadorPedido .up.|> InterpretadorServico
+
+    ' Dependências do Cliente
+    Pet .right.> PetShop
+    PetShop .right.> InterpretadorPedido
+
+    ' Dependências do Interpretador/Parser
+    InterpretadorPedido .down.> Soma
+    InterpretadorPedido .down.> ValorServico
+
+    ' Dependência Interna da Soma (usa o resultado de outros interpretadores)
+    Soma .up.> InterpretadorServico : usa
+
+}
+
+@enduml
